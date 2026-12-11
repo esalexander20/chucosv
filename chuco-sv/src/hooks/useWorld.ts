@@ -13,6 +13,7 @@ export function useWorld(inRaid: boolean, enabled: boolean) {
 
   // --- GPS ---
   useEffect(() => {
+    if (!enabled) return // no pedir GPS hasta pasar el formulario de edad
     if (demo) {
       if (!useGame.getState().pos) setPos(DEMO_SPOTS[0])
       return
@@ -37,7 +38,7 @@ export function useWorld(inRaid: boolean, enabled: boolean) {
       clearTimeout(t)
       navigator.geolocation.clearWatch(w)
     }
-  }, [demo, setPos, setDemo])
+  }, [enabled, demo, setPos, setDemo])
 
   const publish = () => setHunters([...real.current, ...(real.current.length < 5 ? ghosts.current : [])])
 

@@ -36,7 +36,7 @@ export async function speak(text: string, vol: number, onSpeaking: (s: boolean) 
     if (!url) {
       const r = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })
       if (!r.ok || !r.headers.get('content-type')?.includes('audio')) {
-        if (r.status === 503 || r.status === 404) cloud = false
+        cloud = false // sin voz OpenAI disponible → voz del navegador el resto de la sesión
         throw 0
       }
       url = URL.createObjectURL(await r.blob())

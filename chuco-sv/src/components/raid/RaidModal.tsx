@@ -5,17 +5,20 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 import { useGame } from '../../store/game'
 import { GHOST_NAMES, type Scam } from '../../data/scams'
+import { useGuide } from '../../store/guide'
+import { GuideAgent } from '../guide/GuideAgent'
 
 const CoreScene = lazy(() => import('./CoreScene'))
 
 const MAX_HP = 1500
-const DURATION = 45_000
+const say = (t: string) => useGuide.getState().say(t)
 type Hit = { handle: string; dmg: number; flag?: string }
 
 export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; onClose: () => void }) {
   const { id, handle, light, addXp } = useGame()
   const [hp, setHp] = useState(MAX_HP)
-  const [endsAt] = useState(() => Date.now() + DURATION)
+  // Con guía (adultos mayores): el doble de tiempo, sin prisa.
+  const [endsAt] = useState(() => Date.now() + (useGame.getState().guide ? 90_000 : 45_000))
   const [now, setNow] = useState(() => Date.now())
   const [found, setFound] = useState<Record<string, string>>({})
   const [feed, setFeed] = useState<string[]>([])
@@ -32,6 +35,21 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
     if (h.flag) setFound(f => (f[h.flag!] ? f : { ...f, [h.flag!]: h.handle }))
     setFeed(f => [`${h.handle} ${h.flag ? '🚩' : '⚔'} −${h.dmg}`, ...f].slice(0, 4))
   }
+
+  // El agente explica el mensaje falso al entrar
+  useEffect(() => {
+    const text = scam.messages.join(' ').replace(/\{\{(\w+)\}\}/g, (_, id) => scam.flags.find(f => f.id === id)?.label ?? '')
+    useGuide
+      .getState()
+      .setContext(
+        `Pantalla: combate contra la estafa "${scam.title}" (${scam.vector}). Mensaje falso recibido por ${scam.channel} de ${scam.sender}: "${text}". ` +
+          `Señales de estafa: ${scam.flags.map(f => `${f.label} (${f.why})`).join('; ')}. Lección: ${scam.lesson}. ` +
+          'Cómo se juega: tocar las palabras subrayadas sospechosas y tocar la figura del centro para golpear a la estafa.',
+      )
+    say(
+      `Este es un mensaje falso de ${scam.vector.toLowerCase()}. Leelo con calma. Las palabras subrayadas pueden ser trampas: tocá las que te parezcan sospechosas. Después tocá la figura del centro para golpear a la estafa. Tenés tiempo, sin prisa.`,
+    )
+  }, [scam])
 
   // Broadcast (golpes) + Presence (cuántos humanos en este raid)
   useEffect(() => {
@@ -69,8 +87,12 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
       addXp(xp)
       setResult({ won: true, xp })
       navigator.vibrate?.([40, 60, 120])
-    } else if (now >= endsAt) setResult({ won: false, xp: 0 })
-  }, [hp, now, endsAt, result, addXp])
+      say(`¡Lo lograste, derrotaste la estafa! Recordá esto: ${scam.lesson} Si querés, tocá el botón verde para avisarle a tu familia por WhatsApp.`)
+    } else if (now >= endsAt) {
+      setResult({ won: false, xp: 0 })
+      say(`No pasa nada, lo importante es aprender. ${scam.lesson} Podés intentarlo otra vez cuando quieras.`)
+    }
+  }, [hp, now, endsAt, result, addXp, scam])
 
   const send = (h: Hit) => {
     apply(h)
@@ -95,6 +117,9 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
     mine.current.flags++
     send({ handle, dmg: 120, flag: fid })
     navigator.vibrate?.(30)
+    const f = scam.flags.find(x => x.id === fid)!
+    const left = scam.flags.length - Object.keys(found).length - 1
+    say(`¡Muy bien! "${f.label}": ${f.why} ${left > 0 ? `Quedan ${left} trampas más.` : 'Encontraste todas. Ahora golpeá la figura del centro.'}`)
   }
 
   const hpPct = hp / MAX_HP
@@ -161,8 +186,10 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
         </p>
       </div>
 
+      <GuideAgent />
+
       {/* Jefe: tocar = atacar */}
-      <div onPointerDown={strike} className="relative mx-4 my-2 flex-1 touch-manipulation select-none overflow-hidden rounded-2xl border border-neon/20">
+      <div onPointerDown={strike} className="relative mx-4 my-2 min-h-[140px] flex-1 touch-manipulation select-none overflow-hidden rounded-2xl border border-neon/20">
         {light ? (
           <div className="grid h-full place-items-center">
             <motion.div
@@ -208,10 +235,13 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
       <AnimatePresence>
         {result && (
           <motion.div
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-ink/95 p-6 text-center"
+            className="absolute inset-0 z-10 flex flex-col items-center gap-4 overflow-y-auto bg-ink/95 p-6 pt-[max(env(safe-area-inset-top),24px)] text-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
           >
+            <div className="w-full max-w-sm text-left [&>*]:mx-0">
+              <GuideAgent />
+            </div>
             <p className="text-5xl">{result.won ? '🛡️' : '💀'}</p>
             <h3 className="text-2xl font-black">{result.won ? '¡Estafa derrotada!' : 'La estafa escapó'}</h3>
             {result.won && <p className="font-mono text-xl text-neon">+{result.xp} XP</p>}

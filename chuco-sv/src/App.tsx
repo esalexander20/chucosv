@@ -1,32 +1,57 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Crosshair } from 'lucide-react'
 import { TacticalMap } from './components/map/TacticalMap'
 import { RaidModal } from './components/raid/RaidModal'
 import { Hud } from './components/hud/Hud'
+import { AgeGate } from './components/hud/AgeGate'
+import { GuideAgent } from './components/guide/GuideAgent'
 import { useWorld } from './hooks/useWorld'
 import { useGame, type Pos } from './store/game'
+import { useGuide } from './store/guide'
 import { cellOf, scamForCell } from './data/scams'
 
 // La estafa aparece a ~45 m de donde estás, fija por zona (~550 m).
 const spawns: Record<string, Pos> = {}
 
+const INTRO =
+  '¡Hola! Soy Lupita y te voy a acompañar. Este juego te enseña a reconocer estafas que llegan por mensaje al celular. En el mapa, el diamante rojo es una estafa cerca de vos. Cuando estés listo, tocá el botón rojo que dice ATACAR.'
+
 export default function App() {
   const [raid, setRaid] = useState(0) // 0 = cerrado; cambia la key para reintentar
-  useWorld(raid > 0)
+  const age = useGame(s => s.age)
+  const guide = useGame(s => s.guide)
+  useWorld(raid > 0, !!age)
   const pos = useGame(s => s.pos)
 
   const cell = pos ? cellOf(pos.lat, pos.lng) : null
   const scam = cell ? scamForCell(cell) : null
   const spawn = cell && pos ? (spawns[cell] ??= { lat: pos.lat + 0.00032, lng: pos.lng + 0.00028 }) : null
-  const open = () => setRaid(r => r + 1)
+  const open = () => {
+    useGuide.getState().setOpen(true)
+    setRaid(r => r + 1)
+  }
+
+  // Contexto del agente en el mapa
+  useEffect(() => {
+    if (raid === 0 && scam)
+      useGuide.getState().setContext(`Pantalla: mapa. Hay una estafa cerca llamada "${scam.title}" (${scam.vector}). Para jugar hay que tocar el botón rojo ATACAR.`)
+  }, [raid, scam])
+
+  // Al volver al mapa con la guía activa y sin mensaje, saludar
+  useEffect(() => {
+    if (age && guide && raid === 0 && !useGuide.getState().msg) useGuide.getState().say(INTRO)
+  }, [age, guide, raid])
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-ink text-white">
       <TacticalMap spawn={spawn} bossName={scam?.title ?? ''} onBoss={open} />
       <Hud raiding={raid > 0} />
+      {raid === 0 && <GuideAgent floating />}
 
-      {!pos && (
+      {!age && <AgeGate onDone={g => g && useGuide.getState().say(INTRO)} />}
+
+      {age && !pos && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-ink">
           <div className="text-center">
             <div className="mx-auto mb-4 size-24 animate-ping rounded-full border-2 border-neon" />

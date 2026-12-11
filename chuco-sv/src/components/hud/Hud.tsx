@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { MapPin, QrCode, Users, Zap, X } from 'lucide-react'
 import { useGame } from '../../store/game'
+import { useGuide } from '../../store/guide'
+import { stop } from '../../lib/voice'
 import { DEMO_SPOTS, rankOf } from '../../data/scams'
 import { supabase } from '../../lib/supabase'
 
@@ -9,7 +11,12 @@ const btn = (on: boolean) =>
   `grid size-10 place-items-center rounded-xl border backdrop-blur transition ${on ? 'border-neon bg-neon/20 text-neon' : 'border-white/15 bg-black/50 text-white/70'}`
 
 export function Hud({ raiding }: { raiding: boolean }) {
-  const { handle, xp, demo, light, hunters, setDemo, setLight, setPos } = useGame()
+  const { handle, xp, demo, light, hunters, guide, setDemo, setLight, setPos, setGuide } = useGame()
+  const toggleGuide = () => {
+    setGuide(!guide)
+    if (guide) stop()
+    else useGuide.getState().say('¡Aquí estoy! Soy Lupita. Si tenés dudas, tocá "Preguntar" y te explico con calma.')
+  }
   const [qr, setQr] = useState<string | null>(null)
   const rank = rankOf(xp)
   const live = hunters.filter(h => !h.ghost).length
@@ -41,6 +48,13 @@ export function Hud({ raiding }: { raiding: boolean }) {
           </button>
           <button className={btn(light)} aria-label="Modo ligero" onClick={() => setLight(!light)}>
             <Zap size={18} />
+          </button>
+          <button
+            className={`${btn(guide)} ${guide ? 'border-guide! bg-guide/20! text-guide!' : ''} text-xl`}
+            aria-label={guide ? 'Apagar a Lupita, la guía' : 'Activar a Lupita, la guía con voz'}
+            onClick={toggleGuide}
+          >
+            👩🏽‍🏫
           </button>
         </div>
       </div>

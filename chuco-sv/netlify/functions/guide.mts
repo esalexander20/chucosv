@@ -9,7 +9,10 @@ const AGE: Record<string, string> = {
 
 export default async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
-  const key = process.env.OPENAI_API_KEY
+  // Key propia (CHUCO_OPENAI_KEY) → OpenAI directo; si no, la que inyecta Netlify AI Gateway.
+  const own = process.env.CHUCO_OPENAI_KEY
+  const key = own ?? process.env.OPENAI_API_KEY
+  const base = own ? "https://api.openai.com/v1" : (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1")
   if (!key) return Response.json({ error: 'no-key' }, { status: 503 })
 
   const { question = '', context = '', age = '' } = await req.json().catch(() => ({}))
@@ -22,7 +25,7 @@ Le hablás a ${AGE[age] ?? 'una persona'}. Reglas:
 - Si cuentan una estafa real, recomendá no responder, llamar al número oficial de su banco y denunciar a la PNC.`
 
   // ponytail: sin rate-limit por IP; añadir si se abusa del endpoint (Netlify Blobs o Upstash)
-  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+  const r = await fetch(`${base}/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({

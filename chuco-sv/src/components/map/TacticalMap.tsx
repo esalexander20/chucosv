@@ -52,7 +52,9 @@ export function TacticalMap({ spawn, bossName, onBoss }: { spawn: Pos | null; bo
     const ll: [number, number] = [pos.lng, pos.lat]
     if (!me.current) me.current = new maplibregl.Marker({ element: el('mk-me') }).setLngLat(ll).addTo(m)
     else me.current.setLngLat(ll)
-    m.easeTo({ center: ll, zoom: 16.5, duration: 1200 })
+    // Con la guía abierta arriba, se centra más abajo para que jugador y estafa queden visibles.
+    const top = useGame.getState().guide ? 470 : 120
+    m.easeTo({ center: ll, zoom: 16.5, duration: 1200, padding: { top, bottom: 220, left: 0, right: 0 } })
   }, [pos])
 
   useEffect(() => {

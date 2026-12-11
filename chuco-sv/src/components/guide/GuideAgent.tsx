@@ -27,7 +27,7 @@ export function GuideAgent({ floating = false }: { floating?: boolean }) {
       <button
         onClick={() => setOpen(true)}
         aria-label="Abrir a Lupita, tu guía"
-        className={`${floating ? 'fixed left-3 top-[118px] z-[55]' : 'mx-4 my-1 self-start'} flex items-center gap-2 rounded-full border border-guide/50 bg-black/80 py-1 pl-1 pr-3`}
+        className={`${floating ? 'fixed left-3 top-[212px] z-[55]' : 'mx-4 my-1 self-start'} flex items-center gap-2 rounded-full border border-guide/50 bg-black/80 py-1 pl-1 pr-3`}
       >
         {avatar}
         <span className="font-bold text-guide">Lupita</span>
@@ -69,7 +69,7 @@ export function GuideAgent({ floating = false }: { floating?: boolean }) {
       aria-live="polite"
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`${floating ? 'fixed inset-x-3 top-[118px] z-[55]' : 'mx-4 my-1'} rounded-2xl border-2 border-guide/50 bg-[#16121a]/95 p-3 shadow-[0_0_24px_rgb(255_200_87/0.2)] backdrop-blur`}
+      className={`${floating ? 'fixed inset-x-3 top-[212px] z-[55]' : 'mx-4 my-1'} rounded-2xl border-2 border-guide/50 bg-[#16121a]/95 p-3 shadow-[0_0_24px_rgb(255_200_87/0.2)] backdrop-blur`}
     >
       <div className="flex items-start gap-3">
         {avatar}

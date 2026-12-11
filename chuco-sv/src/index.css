@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #07070d;
+  --color-neon: #22e5ff;
+  --color-threat: #ff3b3b;
+  --color-ally: #39ff88;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--color-ink);
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Marcadores del mapa (DOM; pocos → baratos) */
+.mk-me {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-neon);
+  box-shadow: 0 0 0 4px rgb(34 229 255 / 0.25), 0 0 24px var(--color-neon);
+}
+.mk-me::after {
+  content: '';
+  position: absolute;
+  inset: -40px;
+  border-radius: 50%;
+  border: 1px solid rgb(34 229 255 / 0.5);
+  animation: radar 2.4s ease-out infinite;
+}
+.mk-boss {
+  width: 56px;
+  height: 56px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.mk-boss::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-threat);
+  box-shadow: 0 0 30px var(--color-threat);
+  animation: radar 1.6s ease-out infinite;
+}
+.mk-boss-core {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  transform: rotate(45deg);
+  background: rgb(255 59 59 / 0.25);
+  border: 2px solid var(--color-threat);
+  font-size: 18px;
+}
+.mk-hunter {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-ally);
+  box-shadow: 0 0 12px var(--color-ally);
+}
+.mk-ghost {
+  opacity: 0.65;
+}
+.mk-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  white-space: nowrap;
+  font: 600 10px/1 var(--font-mono);
+  color: var(--color-ally);
+  text-shadow: 0 0 4px #000;
+}
+.mk-label-boss {
+  color: var(--color-threat);
+  font-size: 11px;
+}
+@keyframes radar {
+  from {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mk-me::after,
+  .mk-boss::before {
+    animation: none;
+  }
+}

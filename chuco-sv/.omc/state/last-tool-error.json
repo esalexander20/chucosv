@@ -1,0 +1,7 @@
+{
+  "tool_name": "mcp__plugin_ecc_chrome-devtools__evaluate_script",
+  "tool_input_preview": "{\"pageId\":3,\"function\":\"async () => {\\n  await new Promise(r=>setTimeout(r,1500));\\n  const flags=[...document.querySelectorAll('.fixed.z-50 p button')]; flags[0]?.click();\\n  await new Promise(r=>set...",
+  "error": "Error: Cannot read properties of null (reading 'getBoundingClientRect')\npptr:evaluateHandle;performEvaluation%20(file%3A%2F%2F%2FUsers%2Fdeveloper%2F.npm%2F_npx%2Fba38acecdf97096f%2Fnode_modules%2Fchrome-devtools-mcp%2Fbuild%2Fsrc%2Ftools%2Fscript.js%3A182%3A69):7:17",
+  "timestamp": "2026-12-11T00:35:17.884Z",
+  "retry_count": 1
+}

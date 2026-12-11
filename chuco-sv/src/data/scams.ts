@@ -1,6 +1,7 @@
 export type Flag = { id: string; label: string; why: string }
 export type Scam = {
   id: string
+  db: 'smishing_bancario' | 'empleo_whatsapp' | 'paqueteria' | 'marketplace_comprobante' // enum scam_vector en Postgres
   title: string
   vector: string
   channel: 'WhatsApp' | 'SMS' | 'Marketplace'
@@ -13,6 +14,7 @@ export type Scam = {
 export const SCAMS: Scam[] = [
   {
     id: 'smishing-banco',
+    db: 'smishing_bancario',
     title: 'El Phisher Bancario',
     vector: 'Smishing bancario',
     channel: 'SMS',
@@ -27,6 +29,7 @@ export const SCAMS: Scam[] = [
   },
   {
     id: 'empleo-wa',
+    db: 'empleo_whatsapp',
     title: 'El Reclutador Fantasma',
     vector: 'Falso empleo por WhatsApp',
     channel: 'WhatsApp',
@@ -44,6 +47,7 @@ export const SCAMS: Scam[] = [
   },
   {
     id: 'paquete',
+    db: 'paqueteria',
     title: 'El Courier Chuco',
     vector: 'Paquetería retenida',
     channel: 'SMS',
@@ -58,6 +62,7 @@ export const SCAMS: Scam[] = [
   },
   {
     id: 'marketplace',
+    db: 'marketplace_comprobante',
     title: 'El Comprobante Falso',
     vector: 'Comprobante falso de Marketplace',
     channel: 'Marketplace',

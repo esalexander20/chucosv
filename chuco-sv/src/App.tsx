@@ -10,6 +10,7 @@ import { useWorld } from './hooks/useWorld'
 import { useGame, type Pos } from './store/game'
 import { useGuide } from './store/guide'
 import { cellOf, scamForCell } from './data/scams'
+import { connectAccount } from './lib/account'
 
 // La estafa aparece a ~45 m de donde estás, fija por zona (~550 m).
 const spawns: Record<string, Pos> = {}
@@ -31,6 +32,11 @@ export default function App() {
     useGuide.getState().setOpen(true)
     setRaid(r => r + 1)
   }
+
+  // Cuenta anónima en Supabase al pasar el formulario de edad
+  useEffect(() => {
+    if (age) connectAccount()
+  }, [age])
 
   // Contexto del agente en el mapa
   useEffect(() => {

@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"cd /Users/developer/Documents/WebProjects/supabase/buildathon/chuco-sv && supabase --version; supabase projects list 2>&1 | tail -15; ls supabase 2>/dev/null\",\"description\":\"Check Supabase...",
+  "error": "Exit code 2\n3.5.0\nA new version of Supabase CLI is available: v3.6.0 (currently installed v3.5.0)\nWe recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli\n{\"_tag\":\"Error\",\"error\":{\"code\":\"AccessTokenRequiredError\",\"message\":\"Access token not provided. Supply an access token by running `supabase login` or setting the SUPABASE_ACCESS_TOKEN environment variable.\"}}",
+  "timestamp": "2026-12-11T03:11:24.765Z",
+  "retry_count": 1
+}

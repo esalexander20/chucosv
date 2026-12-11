@@ -7,6 +7,7 @@ import { useGame } from '../../store/game'
 import { GHOST_NAMES, type Scam } from '../../data/scams'
 import { useGuide } from '../../store/guide'
 import { GuideAgent } from '../guide/GuideAgent'
+import { localXp, submitRaid } from '../../lib/account'
 
 const CoreScene = lazy(() => import('./CoreScene'))
 
@@ -79,19 +80,22 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
     return () => (clearInterval(t), clearInterval(g))
   }, [result, players])
 
-  // Victoria / derrota
+  // Victoria / derrota → XP del servidor (finish_raid); sin conexión, XP local con la misma fórmula.
   useEffect(() => {
     if (result) return
-    if (hp <= 0) {
-      const xp = 100 + mine.current.flags * 40 + Math.floor(mine.current.dmg / 10)
-      addXp(xp)
-      setResult({ won: true, xp })
+    const won = hp <= 0
+    if (!won && now < endsAt) return
+    const { flags, dmg } = mine.current
+    const est = localXp(won, flags, dmg)
+    setResult({ won, xp: est })
+    submitRaid(scam.db, won, flags, dmg).then(xp => {
+      if (xp === null) addXp(est, won)
+      else setResult(r => r && { ...r, xp })
+    })
+    if (won) {
       navigator.vibrate?.([40, 60, 120])
       say(`¡Lo lograste, derrotaste la estafa! Recordá esto: ${scam.lesson} Si querés, tocá el botón verde para avisarle a tu familia por WhatsApp.`)
-    } else if (now >= endsAt) {
-      setResult({ won: false, xp: 0 })
-      say(`No pasa nada, lo importante es aprender. ${scam.lesson} Podés intentarlo otra vez cuando quieras.`)
-    }
+    } else say(`No pasa nada, lo importante es aprender. ${scam.lesson} Podés intentarlo otra vez cuando quieras.`)
   }, [hp, now, endsAt, result, addXp, scam])
 
   const send = (h: Hit) => {
@@ -244,7 +248,11 @@ export function RaidModal({ scam, cell, onClose }: { scam: Scam; cell: string; o
             </div>
             <p className="text-5xl">{result.won ? '🛡️' : '💀'}</p>
             <h3 className="text-2xl font-black">{result.won ? '¡Estafa derrotada!' : 'La estafa escapó'}</h3>
-            {result.won && <p className="font-mono text-xl text-neon">+{result.xp} XP</p>}
+            {result.xp > 0 ? (
+              <p className="font-mono text-xl text-neon">+{result.xp} XP</p>
+            ) : (
+              <p className="font-mono text-sm text-white/60">⏳ Ya sumaste XP con esta estafa hace un momento. Probá otra zona.</p>
+            )}
             <div className="max-w-sm space-y-2 text-left text-sm">
               {scam.flags.map(f => (
                 <p key={f.id}>

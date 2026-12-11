@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1796958672425,
+  "projectRoot": "/Users/developer/Documents/WebProjects/supabase/buildathon",
+  "techStack": {
+    "languages": [],
+    "frameworks": [],
+    "packageManager": null,
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "chuco-sv": {
+      "path": "chuco-sv",
+      "purpose": null,
+      "fileCount": 16,
+      "lastAccessed": 1796958672414,
+      "keyFiles": [
+        "README.md",
+        "eslint.config.js",
+        "index.html",
+        "netlify.toml",
+        "package-lock.json"
+      ]
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 0,
+      "lastAccessed": 1796958672414,
+      "keyFiles": []
+    },
+    "references": {
+      "path": "references",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1796958672417,
+      "keyFiles": []
+    },
+    "chuco-sv/dist": {
+      "path": "chuco-sv/dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 8,
+      "lastAccessed": 1796958672421,
+      "keyFiles": [
+        "favicon.svg",
+        "icon-192.png",
+        "icon-512.png"
+      ]
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}

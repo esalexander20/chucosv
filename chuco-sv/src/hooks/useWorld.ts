@@ -5,7 +5,7 @@ import { useGame, type Hunter } from '../store/game'
 import { DEMO_SPOTS, GHOST_NAMES } from '../data/scams'
 
 /** GPS real (o Metrocentro si falla/tarda) + Presence `world` + fantasmas. */
-export function useWorld(inRaid: boolean) {
+export function useWorld(inRaid: boolean, enabled: boolean) {
   const { id, handle, demo, pos, setPos, setDemo, setHunters } = useGame()
   const ch = useRef<RealtimeChannel | null>(null)
   const real = useRef<Hunter[]>([])

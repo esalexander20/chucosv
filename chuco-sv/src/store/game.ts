@@ -14,6 +14,14 @@ type Game = {
   demo: boolean
   pos: Pos | null
   hunters: Hunter[]
+  age: string | null
+  guide: boolean
+  muted: boolean
+  volume: number
+  setProfile: (age: string, guide: boolean) => void
+  setGuide: (g: boolean) => void
+  setMuted: (m: boolean) => void
+  setVolume: (v: number) => void
   setPos: (p: Pos) => void
   setDemo: (d: boolean) => void
   setLight: (l: boolean) => void
@@ -35,12 +43,20 @@ export const useGame = create<Game>()(
       demo: new URLSearchParams(location.search).has('demo'),
       pos: null,
       hunters: [],
+      age: null,
+      guide: false,
+      muted: false,
+      volume: 1,
+      setProfile: (age, guide) => set({ age, guide }),
+      setGuide: guide => set({ guide }),
+      setMuted: muted => set({ muted }),
+      setVolume: volume => set({ volume }),
       setPos: pos => set({ pos }),
       setDemo: demo => set({ demo }),
       setLight: light => set({ light }),
       setHunters: hunters => set({ hunters }),
       addXp: n => set(s => ({ xp: s.xp + n, wins: s.wins + 1 })),
     }),
-    { name: 'chucosv', partialize: s => ({ id: s.id, handle: s.handle, xp: s.xp, wins: s.wins, light: s.light }) },
+    { name: 'chucosv', partialize: s => ({ id: s.id, handle: s.handle, xp: s.xp, wins: s.wins, light: s.light, age: s.age, guide: s.guide, muted: s.muted, volume: s.volume }) },
   ),
 )
